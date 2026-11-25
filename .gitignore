@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+instance/
+.env
+.env.*
+*.db
+!fixtures/shop-template.db
+*.db-wal
+*.db-shm
+.pytest_cache/
