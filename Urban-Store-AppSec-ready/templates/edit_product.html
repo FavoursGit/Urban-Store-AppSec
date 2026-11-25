@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Product | Urban Store</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+    <h1>URBAN STORE | ADMIN</h1>
+    <div class="nav-links">
+        <a href="/admin">Dashboard</a>
+    </div>
+</nav>
+
+<main>
+
+    <div class="auth-container">
+
+        <h2>Edit Product</h2>
+
+        {% for message in get_flashed_messages() %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+
+        <form method="POST" class="admin-form">
+
+            <label>Product Name</label>
+            <input type="text" name="name"
+                   value="{{ product.name }}" required>
+
+            <label>Description</label>
+            <textarea name="description">{{ product.description or "" }}</textarea>
+
+            <label>Price (€)</label>
+            <input type="number" name="price"
+                   step="0.01" min="0"
+                   value="{{ product.price }}" required>
+
+            <label>Stock Quantity</label>
+            <input type="number" name="stock"
+                   min="0"
+                   value="{{ product.stock }}" required>
+
+            <button type="submit">Save Changes</button>
+
+        </form>
+
+        <a href="/admin">Back to Dashboard</a>
+
+    </div>
+
+</main>
+
+</body>
+</html>
