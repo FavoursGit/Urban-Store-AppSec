@@ -1,37 +1,65 @@
-# Urban Store — Application Security CA3
+# Urban Store | Application Security CA3
 
-Private, local-only Flask/SQLite shopping application. Report deadline: 6 December 2026, 23:59; live demo from 8 December.
+A locally hosted Flask and SQLite shopping application for evaluating AI-generated security controls. TU Dublin — group of three.
 
-## Start here
-- [Member 1: Access control](../../issues/1)
-- [Member 2: Authentication and sessions](../../issues/2)
-- [Member 3: Input and injection security](../../issues/3)
+**Report:** 6 December 2026, 23:59. **Live demo:** from 8 December.
 
-## Install (Windows)
-Required: [Python 3.11](https://www.python.org/downloads/), [Git](https://git-scm.com/downloads), [VS Code](https://code.visualstudio.com/), [Burp Suite Community](https://portswigger.net/burp/communitydownload). Optional: [DB Browser for SQLite](https://sqlitebrowser.org/), [Live Share](https://marketplace.visualstudio.com/items?itemName=MS-vsliveshare.vsliveshare). Member 1 installs [ZAP](https://www.zaproxy.org/download/); member 2 installs Bandit with `python -m pip install bandit`. All members review relevant findings.
+## Group responsibilities
 
-After the owner uploads the prepared source package, accept the GitHub collaborator invitation, then run in PowerShell:
+| Member | Focus | Checklist |
+| --- | --- | --- |
+| 1 | Access control, IDOR, DAST | [Issue #1](../../issues/1) |
+| 2 | Authentication, sessions, SAST | [Issue #2](../../issues/2) |
+| 3 | SQL injection, XSS, architecture | [Issue #3](../../issues/3) |
+
+All members implement, inspect, test and document their own controls.
+
+## Quick start (Windows)
+
+Install [Python 3.11](https://www.python.org/downloads/), [Git](https://git-scm.com/downloads) and [VS Code](https://code.visualstudio.com/). Accept the private repository invitation first. Open PowerShell in your user folder:
 
 ```powershell
 git clone https://github.com/FavoursGit/Urban-Store-AppSec.git
 cd Urban-Store-AppSec
-python -m venv venv
+python -m venv .venv
 Set-ExecutionPolicy -Scope Process RemoteSigned
-.\venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python setup_demo.py
 python app.py
 ```
-Open http://127.0.0.1:5000. The setup script asks you to choose local test passwords for customer_a@urbanstore.test, customer_b@urbanstore.test and admin@urbanstore.test. Do not reuse real passwords. Test login, cart, checkout and admin operations before beginning security work.
 
-## Database
-The prepared source package includes fixtures/shop-template.db: a rebuilt synthetic snapshot with six products, two customers and two orders. `setup_demo.py` copies it to instance/shop.db and sets local passwords. Never commit the active database, passwords, cookies or secret keys. Stop Flask and back up/move the active database before resetting; setup refuses to overwrite it. Each tester uses a separate local copy. For live group development, host Flask locally and share port 5000 through a private VS Code Live Share session; do not expose it publicly.
+Open http://127.0.0.1:5000. Choose synthetic local passwords when prompted. The fixture contains admin@urbanstore.test, customer_a@urbanstore.test and customer_b@urbanstore.test. If activation is blocked, run the Python commands using `.\.venv\Scripts\python.exe` instead of `python`.
 
-## Git workflow
-After functional review, preserve v0-baseline. Each member uses a separate feature branch from main, commits under their own account and opens pull requests for review. Preserve v1-ai-secured after merging AI security improvements, then verify and remediate on separate branches before preserving v2-remediated. Do not alter historical milestone branches. Use synthetic data and test only your own local application.
+On subsequent launches, activate the environment and run `python app.py`; do not repeat database setup. Check registration, login, cart, checkout and administrator CRUD before starting security work.
 
-## Deliverables
-Six security stories (two each), appropriate positive and negative tests for each requirement, at least two substantive manual tests per member, group SAST and DAST, explicit Verified/Failed/Inconclusive verdicts, AI usage record, 16-page maximum main report and 15-minute demo. Record actual results only. Existing v0 protections are not new v1 controls; document meaningful improvements. All members participate in implementation, code review, testing and demo.
+## Tools
 
-## Source status
-README and role issues are live; owner must upload the prepared source package before the setup commands will work.
+- Everyone: [Burp Suite Community](https://portswigger.net/burp/communitydownload)
+- Member 1: [OWASP ZAP](https://www.zaproxy.org/download/) (DAST)
+- Member 2: Bandit (SAST), install with `python -m pip install bandit`
+- Optional: [DB Browser for SQLite](https://sqlitebrowser.org/), [VS Code Live Share](https://marketplace.visualstudio.com/items?itemName=MS-vsliveshare.vsliveshare), [GitHub Desktop](https://desktop.github.com/)
+
+## Database and collaboration
+
+`fixtures/shop-template.db` is the shared starting dataset. Each member's active database is `instance/shop.db`, excluded from Git. Setup refuses to overwrite it. Stop Flask and back up or move the active database before resetting. Never commit real credentials, session cookies or the virtual environment.
+
+For group sessions, the host can share port 5000 through a private Live Share session. For independent security tests, use separate local copies to avoid interference. Do not expose the application publicly or test third-party systems.
+
+## Project workflow
+
+1. Review and smoke-test the functional baseline together before preserving `v0-baseline`.
+2. Create individual feature branches from the baseline, define two security stories each and use AI to implement meaningful controls. Review pull requests and preserve `v1-ai-secured` after integration.
+3. Independently verify each control using positive and negative tests; run SAST and DAST. Fix confirmed issues, regression test and preserve `v2-remediated`.
+
+Do not change historical version branches. Each member commits under their own GitHub account. Existing baseline protections must not be presented as new controls.
+
+## Documentation
+
+- [Security requirements and verification](docs/security-requirements.md)
+- [AI usage record](docs/ai-usage-record.md)
+- Evidence: [Member 1](evidence/member-1/), [Member 2](evidence/member-2/), [Member 3](evidence/member-3/)
+
+Minimum: six security stories, two substantive manual tests per member, positive and negative tests per requirement, SAST and DAST, explicit Verified/Failed/Inconclusive verdicts, remediation and regression evidence. Main report: 16 pages maximum; demo: 15 minutes. Record actual results only.
+
+**Status:** source uploaded and organised; fresh local installation and baseline functional review pending.
