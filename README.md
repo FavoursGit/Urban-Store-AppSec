@@ -14,6 +14,10 @@ A locally hosted Flask and SQLite shopping application for evaluating AI-generat
 
 All members implement, inspect, test and document their own controls.
 
+## Application versions
+
+- [Urban-Store-v0](Urban-Store-v0/) — functional baseline, before dedicated security hardening.
+
 ## Quick start (Windows)
 
 Install [Python 3.11](https://www.python.org/downloads/), [Git](https://git-scm.com/downloads) and [VS Code](https://code.visualstudio.com/). Accept the private repository invitation first. Open PowerShell in your user folder:
@@ -21,6 +25,7 @@ Install [Python 3.11](https://www.python.org/downloads/), [Git](https://git-scm.
 ```powershell
 git clone https://github.com/FavoursGit/Urban-Store-AppSec.git
 cd Urban-Store-AppSec
+cd Urban-Store-v0
 python -m venv .venv
 Set-ExecutionPolicy -Scope Process RemoteSigned
 .\.venv\Scripts\Activate.ps1
@@ -31,7 +36,7 @@ python app.py
 
 Open http://127.0.0.1:5000. Choose synthetic local passwords when prompted. The fixture contains admin@urbanstore.test, customer_a@urbanstore.test and customer_b@urbanstore.test. If activation is blocked, run the Python commands using `.\.venv\Scripts\python.exe` instead of `python`.
 
-On subsequent launches, activate the environment and run `python app.py`; do not repeat database setup. Check registration, login, cart, checkout and administrator CRUD before starting security work.
+On subsequent launches, open the `Urban-Store-v0` folder, activate the environment and run `python app.py`; do not repeat database setup. Check registration, login, cart, checkout and administrator CRUD before starting security work.
 
 ## Tools
 
@@ -42,7 +47,7 @@ On subsequent launches, activate the environment and run `python app.py`; do not
 
 ## Database and collaboration
 
-`fixtures/shop-template.db` is the shared starting dataset. Each member's active database is `instance/shop.db`, excluded from Git. Setup refuses to overwrite it. Stop Flask and back up or move the active database before resetting. Never commit real credentials, session cookies or the virtual environment.
+Inside `Urban-Store-v0`, `fixtures/shop-template.db` is the shared starting dataset. Each member's active database is `instance/shop.db`, excluded from Git. Setup refuses to overwrite it. Stop Flask and back up or move the active database before resetting. Never commit real credentials, session cookies or the virtual environment.
 
 For group sessions, the host can share port 5000 through a private Live Share session. For independent security tests, use separate local copies to avoid interference. Do not expose the application publicly or test third-party systems.
 
@@ -62,4 +67,4 @@ Do not change historical version branches. Each member commits under their own G
 
 Minimum: six security stories, two substantive manual tests per member, positive and negative tests per requirement, SAST and DAST, explicit Verified/Failed/Inconclusive verdicts, remediation and regression evidence. Main report: 16 pages maximum; demo: 15 minutes. Record actual results only.
 
-**Status:** source uploaded and organised; fresh local installation and baseline functional review pending.
+**Status:** v0 source organised in its own folder; fresh local installation and baseline functional review pending.

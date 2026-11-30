@@ -6,7 +6,7 @@ instance/
 .env
 .env.*
 *.db
-!fixtures/shop-template.db
+!**/fixtures/shop-template.db
 *.db-wal
 *.db-shm
 .pytest_cache/
