@@ -17,6 +17,7 @@ All members implement, inspect, test and document their own controls.
 ## Application versions
 
 - [Urban-Store-v0](Urban-Store-v0/) — functional baseline, before dedicated security hardening.
+- [Urban-Store-v1](Urban-Store-v1/) — AI-secured application, pending independent security verification and remediation.
 
 ## Quick start (Windows)
 
