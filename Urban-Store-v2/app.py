@@ -3,7 +3,7 @@ from functools import wraps
 from flask import abort
 from decimal import Decimal, InvalidOperation
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from models import db, Product, User, CartItem, Order, OrderItem
+from models import db, Product, User, CartItem, Order, OrderItem, LoginSession
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
 import re
@@ -44,17 +44,32 @@ def csrf_context():
 
 @app.before_request
 def security_checks():
-    if request.method not in ("GET", "HEAD", "OPTIONS"):
-        expected = session.get("csrf_token", "")
-        supplied = request.form.get("csrf_token", "")
-        if not expected or not hmac.compare_digest(expected.encode(), supplied.encode()):
-            abort(400, description="Invalid CSRF token.")
     if session.get("user_id") is not None:
         user = db.session.get(User, session["user_id"])
-        if user is None:
+        session_id = session.get("session_id")
+
+        login_session = (
+            db.session.get(LoginSession, session_id)
+            if session_id else None
+        )
+
+        if (
+            user is None
+            or login_session is None
+            or login_session.user_id != session["user_id"]
+        ):
             session.clear()
         else:
             session["role"] = user.role
+
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        expected = session.get("csrf_token", "")
+        supplied = request.form.get("csrf_token", "")
+
+        if not expected or not hmac.compare_digest(
+            expected.encode(), supplied.encode()
+        ):
+            abort(400, description="Invalid CSRF token.")
 
 
 @app.after_request
@@ -159,22 +174,49 @@ def register():
 
     return render_template("register.html")
 
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         if not allow_attempt("login", 10):
             abort(429)
+
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
         if len(email) > 120 or len(password) > 128:
             abort(400)
+
         user = User.query.filter_by(email=email).first()
-        valid = check_password_hash(user.password_hash if user else DUMMY_HASH, password)
+        valid = check_password_hash(
+            user.password_hash if user else DUMMY_HASH,
+            password
+        )
 
         if user and valid:
+            old_session_id = session.get("session_id")
+
+            if old_session_id:
+                old_session = db.session.get(
+                    LoginSession, old_session_id
+                )
+
+                if old_session:
+                    db.session.delete(old_session)
+
+            session_id = secrets.token_hex(32)
+
+            login_session = LoginSession(
+                id=session_id,
+                user_id=user.id
+            )
+
+            db.session.add(login_session)
+            db.session.commit()
+
             session.clear()
             session.permanent = True
+            session["session_id"] = session_id
             session["user_id"] = user.id
             session["username"] = user.username
             session["role"] = user.role
@@ -186,8 +228,20 @@ def login():
     return render_template("login.html")
 
 
+
 @app.route("/logout", methods=["POST"])
 def logout():
+    session_id = session.get("session_id")
+
+    if session_id:
+        login_session = db.session.get(
+            LoginSession, session_id
+        )
+
+        if login_session:
+            db.session.delete(login_session)
+            db.session.commit()
+
     session.clear()
     return redirect(url_for("home"))
 
@@ -404,23 +458,37 @@ def admin_dashboard():
 def get_product_data():
     name = request.form.get("name", "").strip()
     description = request.form.get("description", "").strip()
+    raw_price = request.form.get("price", "").strip()
+    raw_stock = request.form.get("stock", "").strip()
+
+    # Validate required text fields.
+    if not name or len(name) > 100:
+        return None
+
+    if not description or len(description) > 2000:
+        return None
+
+    # Only accept standard decimal prices.
+    if not re.fullmatch(r"[0-9]{1,8}(\.[0-9]{1,2})?", raw_price):
+        return None
+
+    # Only accept non-negative whole numbers for stock.
+    if not re.fullmatch(r"[0-9]{1,10}", raw_stock):
+        return None
 
     try:
-        price = Decimal(request.form.get("price", ""))
-        stock = int(request.form.get("stock", ""))
+        price = Decimal(raw_price)
+        stock = int(raw_stock)
     except (InvalidOperation, ValueError):
         return None
 
     if not price.is_finite():
         return None
 
-    if not name or price < 0 or stock < 0:
+    if price < 0 or price > Decimal("99999999.99"):
         return None
 
-    if len(name) > 100 or len(description) > 2000 or price > Decimal("99999999.99"):
-        return None
-
-    if stock > 2147483647:
+    if stock < 0 or stock > 2147483647:
         return None
 
     return {
@@ -437,7 +505,11 @@ def admin_add_product():
     data = get_product_data()
 
     if data is None:
-        flash("Invalid product information.")
+        flash(
+    "Invalid product information. Enter a product name "
+    "and description, a non-negative price with up to "
+    "two decimal places, and a valid whole-number stock quantity."
+)
         return redirect(url_for("admin_dashboard"))
 
     product = Product(**data)
@@ -459,7 +531,11 @@ def admin_edit_product(product_id):
         data = get_product_data()
 
         if data is None:
-            flash("Invalid product information.")
+            flash(
+    "Invalid product information. Enter a product name "
+    "and description, a non-negative price with up to "
+    "two decimal places, and a valid whole-number stock quantity."
+)
             return redirect(url_for(
                 "admin_edit_product",
                 product_id=product.id

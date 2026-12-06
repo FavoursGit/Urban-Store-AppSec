@@ -31,10 +31,10 @@
 
             <label>Product Name</label>
             <input type="text" name="name"
-                   value="{{ product.name }}" required>
+                   value="{{ product.name }}" maxlength="100" required>
 
             <label>Description</label>
-            <textarea name="description">{{ product.description or "" }}</textarea>
+            <textarea name="description" maxlength="2000" required>{{ product.description or "" }}</textarea>
 
             <label>Price (€)</label>
             <input type="number" name="price"

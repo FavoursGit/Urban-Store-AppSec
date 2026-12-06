@@ -61,10 +61,10 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
             <label>Product Name</label>
-            <input type="text" name="name" required>
+            <input type="text" name="name" maxlength="100" required>
 
             <label>Description</label>
-            <textarea name="description"></textarea>
+            <textarea name="description" maxlength="2000" required></textarea>
 
             <label>Price (€)</label>
             <input type="number" name="price"

@@ -12,6 +12,14 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), default="customer")
 
+class LoginSession(db.Model):
+    id = db.Column(db.String(64), primary_key=True)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=False,
+        index=True
+    )
 
 class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
